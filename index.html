@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Ninja: Pro Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary: #4F46E5;
+            --secondary: #10B981;
+            --dark: #1F2937;
+            --light: #F3F4F6;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3f4f6 100%);
+            margin: 0;
+            padding: 0;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px;
+        }
+
+        .nav-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Learning Area Styles */
+        .trick-card {
+            border-left: 5px solid var(--primary);
+            background: var(--light);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+
+        /* Game Styles */
+        .question-box {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+
+        .option-btn {
+            background: white; border: 2px solid var(--primary); color: var(--primary);
+            padding: 15px; border-radius: 8px; font-size: 16px; cursor: pointer;
+            transition: 0.2s; text-align: left;
+        }
+
+        .option-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+        .option-btn.correct { background: var(--secondary); border-color: var(--secondary); color: white; }
+        .option-btn.wrong { background: var(--danger); border-color: var(--danger); color: white; }
+
+        .game-stats {
+            display: flex; justify-content: space-between; font-size: 20px;
+            font-weight: bold; margin-bottom: 20px; color: var(--primary);
+        }
+
+        .btn-next {
+            display: none; background: var(--primary); color: white; border: none;
+            padding: 15px; font-size: 16px; border-radius: 8px; cursor: pointer;
+            margin-top: 15px; width: 100%; font-weight: bold;
+        }
+
+        /* Review Section */
+        .review-item {
+            background: #fff; border: 1px solid #ddd; padding: 15px;
+            border-radius: 8px; margin-bottom: 15px; text-align: left;
+        }
+        .review-item.correct { border-left: 6px solid var(--secondary); }
+        .review-item.wrong { border-left: 6px solid var(--danger); }
+        .review-q { font-weight: bold; margin-bottom: 5px; }
+        .review-ans { margin: 5px 0; font-size: 14px; }
+
+        /* Flashcards */
+        .flashcard-container { perspective: 1000px; width: 100%; max-width: 500px; margin: 0 auto 20px auto; height: 300px; }
+        .flashcard {
+            width: 100%; height: 100%; transition: transform 0.6s;
+            transform-style: preserve-3d; cursor: pointer; position: relative;
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-face {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 15px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); padding: 20px;
+            text-align: center; font-size: 20px; box-sizing: border-box;
+        }
+        .flashcard-front { background: var(--primary); color: white; }
+        .flashcard-back { background: white; color: var(--primary); transform: rotateY(180deg); border: 2px solid var(--primary); }
+        .flashcard-nav { display: flex; justify-content: center; gap: 15px; }
+        .fc-hint { font-size: 12px; opacity: 0.7; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🥷 Grammar Ninja Pro</h1>
+        <p>Master Sentence Synthesis (SSC Board)</p>
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('learn')">📚 Rules Overview</button>
+            <button class="nav-btn" onclick="switchTab('flashcards')">🗂️ Flashcards</button>
+            <button class="nav-btn" onclick="switchTab('game')">🎮 Quiz Mode</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <div id="learn" class="section active">
+            <h2>The Cheat Codes</h2>
+            <div class="trick-card">
+                <h3>1. Reason (Because / Due to)</h3>
+                <table><tr><th>Simple</th><th>Compound</th><th>Complex</th></tr><tr><td>Due to / Because of</td><td>...and so / therefore</td><td>Since / As / Because</td></tr></table>
+            </div>
+            <div class="trick-card">
+                <h3>2. Contrast (The 'But' Family)</h3>
+                <table><tr><th>Simple</th><th>Compound</th><th>Complex</th></tr><tr><td>In spite of / Despite</td><td>...but / yet</td><td>Though / Although</td></tr></table>
+            </div>
+            <div class="trick-card">
+                <h3>3. Time (The 'When' Family)</h3>
+                <table><tr><th>Simple</th><th>Compound</th><th>Complex</th></tr><tr><td>On + [Verb]ing</td><td>...and (at once)</td><td>When / As soon as</td></tr></table>
+            </div>
+            <div class="trick-card">
+                <h3>4. Negative Result (Too...To)</h3>
+                <table><tr><th>Simple</th><th>Complex</th></tr><tr><td>Too [adj] to [verb]</td><td>So [adj] that [sub] cannot</td></tr></table>
+            </div>
+        </div>
+
+        <div id="flashcards" class="section">
+            <h2 style="text-align: center;">Active Recall Practice</h2>
+            <p style="text-align: center;">Tap the card to reveal the conversion rule.</p>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" id="fc-element" onclick="flipCard()">
+                    <div class="flashcard-face flashcard-front">
+                        <span id="fc-front-text">Front Text</span>
+                        <div class="fc-hint">Click to flip</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <span id="fc-back-text">Back Text</span>
+                        <div class="fc-hint">Click to flip back</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flashcard-nav">
+                <button class="nav-btn" onclick="prevCard()">⬅️ Previous</button>
+                <span style="align-self: center; font-weight: bold;" id="fc-counter">1/5</span>
+                <button class="nav-btn" onclick="nextCard()">Next ➡️</button>
+            </div>
+        </div>
+
+        <div id="game" class="section">
+            <div id="game-container">
+                <div class="game-stats">
+                    <span>Score: <span id="score">0</span></span>
+                    <span>Question: <span id="q-num">1</span>/10</span>
+                </div>
+                
+                <div class="question-box">
+                    <h3 id="game-question">Loading...</h3>
+                    <p id="game-instruction" style="color: var(--primary); font-weight: 600;"></p>
+                    <div class="options-grid" id="game-options"></div>
+                    <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question ➡️</button>
+                </div>
+            </div>
+
+            <div id="game-over" style="display: none; text-align: center;">
+                <h2>Quiz Complete! 🏆</h2>
+                <p style="font-size: 20px;">Your Score: <strong id="final-score"></strong> / 100</p>
+                <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 30px;">
+                    <button class="nav-btn" onclick="startQuiz()">🔄 Play Again</button>
+                    <button class="nav-btn" onclick="switchTab('flashcards')">🗂️ Study Flashcards</button>
+                </div>
+                
+                <h3 style="text-align: left; border-bottom: 2px solid var(--primary); padding-bottom: 10px;">Your Overview</h3>
+                <div id="review-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA BANKS ---
+        const massiveQuestionBank = [
+            // Too...To
+            { q: "He is too proud to beg.", inst: "Convert to Complex", opts: ["He is very proud so he will not beg.", "He is so proud that he cannot beg.", "Because he is proud, he begs."], ans: 1 },
+            { q: "The box is too heavy for me to lift.", inst: "Convert to Complex", opts: ["The box is so heavy that I cannot lift it.", "The box is very heavy, so I cannot lift it.", "Since the box is heavy, I lift it."], ans: 0 },
+            { q: "She was so tired that she could not walk.", inst: "Convert to Simple", opts: ["She was tired and could not walk.", "Due to tiredness, she walked.", "She was too tired to walk."], ans: 2 },
+            // Because / Due to
+            { q: "As he was ill, he didn't attend school.", inst: "Convert to Simple", opts: ["He was ill so he didn't attend school.", "Due to his illness, he didn't attend school.", "In spite of illness, he didn't attend school."], ans: 1 },
+            { q: "Due to heavy rain, the match was cancelled.", inst: "Convert to Compound", opts: ["It rained heavily, therefore the match was cancelled.", "Because it rained heavily, the match was cancelled.", "Though it rained, the match was cancelled."], ans: 0 },
+            { q: "He failed because he was lazy.", inst: "Convert to Simple", opts: ["He was lazy, and so he failed.", "Due to his laziness, he failed.", "Though he was lazy, he failed."], ans: 1 },
+            // Though / In spite of
+            { q: "Though he is rich, he is unhappy.", inst: "Convert to Simple", opts: ["He is rich, but he is unhappy.", "Because he is rich, he is unhappy.", "In spite of his wealth, he is unhappy."], ans: 2 },
+            { q: "In spite of working hard, he failed.", inst: "Convert to Compound", opts: ["He worked hard, but he failed.", "Though he worked hard, he failed.", "He failed because he worked hard."], ans: 0 },
+            { q: "He is poor, yet he is honest.", inst: "Convert to Complex", opts: ["Though he is poor, he is honest.", "In spite of poverty, he is honest.", "He is poor so he is honest."], ans: 0 },
+            // When / On + ing
+            { q: "When he saw the tiger, he ran away.", inst: "Convert to Simple", opts: ["He saw the tiger and ran away.", "On seeing the tiger, he ran away.", "Because he saw the tiger, he ran away."], ans: 1 },
+            { q: "On hearing the news, she started crying.", inst: "Convert to Complex", opts: ["She heard the news and started crying.", "Due to hearing the news, she cried.", "When she heard the news, she started crying."], ans: 2 },
+            { q: "The sun rose and the fog cleared.", inst: "Convert to Complex", opts: ["When the sun rose, the fog cleared.", "On the sun rising, the fog cleared.", "Because the sun rose, the fog cleared."], ans: 0 },
+            // If / Unless / By / Without
+            { q: "If you work hard, you will pass.", inst: "Convert to Simple", opts: ["Work hard or you will pass.", "By working hard, you will pass.", "Though you work hard, you will pass."], ans: 1 },
+            { q: "Without running fast, you will miss the bus.", inst: "Convert to Compound", opts: ["Unless you run fast, you will miss the bus.", "Run fast, or you will miss the bus.", "If you don't run fast, you will miss the bus."], ans: 1 },
+            { q: "Unless you apologize, you will be punished.", inst: "Convert to Compound", opts: ["Apologize, or you will be punished.", "By apologizing, you will be punished.", "Because you apologize, you will be punished."], ans: 0 }
+        ];
+
+        const flashcardsData = [
+            { front: "Simple to Compound:\nIn spite of / Despite", back: "Use:...but / yet\n\nEx: He is poor, yet he is honest." },
+            { front: "Compound to Complex:\n...and so / therefore", back: "Use: Since / As / Because\n\nEx: Because he was ill, he rested." },
+            { front: "Complex to Simple:\nWhen / As soon as", back: "Use: On + [Verb]ing\n\nEx: On seeing the tiger, he ran." },
+            { front: "Simple to Complex:\nToo [adj] to [verb]", back: "Use: So [adj] that [sub] cannot\n\nEx: He is so weak that he cannot walk." },
+            { front: "Compound to Complex:\n[Verb]... or / otherwise", back: "Use: Unless you...\n\nEx: Unless you study, you will fail." }
+        ];
+
+        // --- GLOBAL VARIABLES ---
+        let currentQ = 0;
+        let score = 0;
+        let quizQuestions = [];
+        let userAnswers = []; // Stores objects: { q, inst, userAnsText, correctAnsText, isCorrect }
+        
+        let currentCard = 0;
+
+        // --- NAVIGATION ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            if(tabId === 'game') startQuiz();
+            if(tabId === 'flashcards') loadFlashcard();
+        }
+
+        // --- FLASHCARDS LOGIC ---
+        function loadFlashcard() {
+            document.getElementById('fc-element').classList.remove('flipped');
+            setTimeout(() => {
+                document.getElementById('fc-front-text').innerText = flashcardsData[currentCard].front;
+                document.getElementById('fc-back-text').innerText = flashcardsData[currentCard].back;
+                document.getElementById('fc-counter').innerText = `${currentCard + 1}/${flashcardsData.length}`;
+            }, 150);
+        }
+
+        function flipCard() {
+            document.getElementById('fc-element').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            if (currentCard < flashcardsData.length - 1) {
+                currentCard++;
+                loadFlashcard();
+            }
+        }
+
+        function prevCard() {
+            if (currentCard > 0) {
+                currentCard--;
+                loadFlashcard();
+            }
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz() {
+            currentQ = 0;
+            score = 0;
+            userAnswers = [];
+            
+            // Randomly select 10 questions
+            quizQuestions = [...massiveQuestionBank].sort(() => 0.5 - Math.random()).slice(0, 10);
+            
+            document.getElementById('game-container').style.display = 'block';
+            document.getElementById('game-over').style.display = 'none';
+            updateQuizUI();
+        }
+
+        function updateQuizUI() {
+            if (currentQ >= quizQuestions.length) {
+                endQuiz();
+                return;
+            }
+
+            let qData = quizQuestions[currentQ];
+            document.getElementById('score').innerText = score;
+            document.getElementById('q-num').innerText = currentQ + 1;
+            document.getElementById('game-question').innerText = qData.q;
+            document.getElementById('game-instruction').innerText = `(${qData.inst})`;
+            document.getElementById('next-btn').style.display = 'none';
+
+            const optionsDiv = document.getElementById('game-options');
+            optionsDiv.innerHTML = '';
+
+            qData.opts.forEach((opt, index) => {
+                let btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, index, opt);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, index, selectedText) {
+            let qData = quizQuestions[currentQ];
+            let correctIndex = qData.ans;
+            let options = document.getElementById('game-options').children;
+            
+            for(let b of options) { b.disabled = true; }
+
+            let isCorrect = (index === correctIndex);
+            
+            if (isCorrect) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').innerText = score;
+            } else {
+                btn.classList.add('wrong');
+                options[correctIndex].classList.add('correct');
+            }
+
+            // Save for overview
+            userAnswers.push({
+                question: qData.q,
+                instruction: qData.inst,
+                userAnsText: selectedText,
+                correctAnsText: qData.opts[correctIndex],
+                isCorrect: isCorrect
+            });
+
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            updateQuizUI();
+        }
+
+        // --- OVERVIEW / END SCREEN ---
+        function endQuiz() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('game-over').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+
+            // Generate Overview
+            let reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            userAnswers.forEach((ans, i) => {
+                let div = document.createElement('div');
+                div.className = `review-item ${ans.isCorrect ? 'correct' : 'wrong'}`;
+                
+                let html = `<div class="review-q">Q${i+1}: ${ans.question} <em>(${ans.instruction})</em></div>`;
+                
+                if (ans.isCorrect) {
+                    html += `<div class="review-ans" style="color: var(--secondary);"><strong>✅ You answered:</strong> ${ans.userAnsText}</div>`;
+                } else {
+                    html += `<div class="review-ans" style="color: var(--danger);"><strong>❌ You answered:</strong> ${ans.userAnsText}</div>`;
+                    html += `<div class="review-ans" style="color: var(--secondary);"><strong>👉 Correct Answer:</strong> ${ans.correctAnsText}</div>`;
+                }
+                
+                div.innerHTML = html;
+                reviewContainer.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
